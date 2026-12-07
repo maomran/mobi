@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useSpeech } from "../hooks/useSpeech";
 import type { LearnableItem } from "../types";
 import { FlashCard } from "./FlashCard";
+import { Lanterns } from "./Ambient";
 
 interface CardHandle {
   fly: (dir: "left" | "right") => void;
@@ -60,7 +61,6 @@ interface Props {
 export function CardDeck({ items, onLearn, onAgain, onComplete }: Props) {
   // Seeded once; the parent remounts the deck (via key) when the lesson changes.
   const [queue, setQueue] = useState(items);
-  const [flipped, setFlipped] = useState(false);
   const [cardKey, setCardKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const cardRef = useRef<CardHandle>(null);
@@ -69,7 +69,8 @@ export function CardDeck({ items, onLearn, onAgain, onComplete }: Props) {
   if (queue.length === 0) {
     return (
       <div className="deck-empty">
-        <span className="big-seal">成</span>
+        <Lanterns />
+        <motion.span className="big-seal" initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: -5 }} transition={{ type: "spring", stiffness: 260, damping: 14 }}>成</motion.span>
         <p className="deck-empty-title">Lesson complete!</p>
         <p className="muted">Every card here is marked as learned.</p>
         <button className="primary-button" onClick={onComplete}>Take the quiz</button>
@@ -87,7 +88,6 @@ export function CardDeck({ items, onLearn, onAgain, onComplete }: Props) {
       const [first, ...rest] = prev;
       return dir === "right" ? rest : [...rest, first];
     });
-    setFlipped(false);
     setCardKey((k) => k + 1);
     setBusy(false);
   }
@@ -113,11 +113,11 @@ export function CardDeck({ items, onLearn, onAgain, onComplete }: Props) {
               className="deck-card-peek"
               style={{ transform: `translateY(${(peek.length - i) * 10}px) scale(${1 - (peek.length - i) * 0.04})`, zIndex: i }}
             >
-              <FlashCard item={item} flipped={false} onFlip={noop} speak={noop} speakingId={null} />
+              <FlashCard item={item} speak={noop} speakingId={null} still />
             </div>
           ))}
         <DraggableCard key={top.id + cardKey} ref={cardRef} onSwiped={handleSwiped}>
-          <FlashCard item={top} flipped={flipped} onFlip={() => setFlipped((f) => !f)} speak={speak} speakingId={speakingId} />
+          <FlashCard item={top} speak={speak} speakingId={speakingId} />
         </DraggableCard>
       </div>
       <div className="deck-actions">

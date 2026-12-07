@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CONVERSATIONS, type Conversation } from "../data/conversations";
+import { STORIES } from "../data/stories";
 import { useSpeech } from "../hooks/useSpeech";
 import type { Line } from "../types";
 import { shuffle } from "../utils/shuffle";
+import { Lanterns } from "./Ambient";
 import { Hanzi, Pinyin } from "./Hanzi";
 import { ChevronIcon, StarIcon } from "./Icons";
 import { SpeakButton } from "./SpeakButton";
@@ -24,12 +26,43 @@ function Avatar({ c, you }: { c?: Conversation; you?: boolean }) {
   );
 }
 
-export function TalkList({ stars, onSelect }: { stars: Record<string, number>; onSelect: (id: string) => void }) {
+export function TalkList({ stars, onSelect, onStory }: { stars: Record<string, number>; onSelect: (id: string) => void; onStory: (id: string) => void }) {
   return (
     <div className="list">
+      <h2 className="section-title"><span lang="zh-CN">故事</span> Stories</h2>
+      <p className="hint">Animated picture stories. Read, listen, and answer questions as you go.</p>
+      <div className="story-shelf">
+        {STORIES.map((st, i) => (
+          <motion.button
+            key={st.id}
+            className="story-card"
+            onClick={() => onStory(st.id)}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.08 }}
+            whileTap={{ scale: 0.96 }}
+          >
+            <motion.span className="story-card-cover" animate={{ y: [0, -6, 0] }} transition={{ duration: 2.4 + i * 0.4, repeat: Infinity }}>
+              {st.cover}
+            </motion.span>
+            <span className="story-card-zh" lang="zh-CN">{st.chinese}</span>
+            <span className="story-card-title">{st.title}</span>
+            <Stars count={stars["story-" + st.id] ?? 0} size={12} />
+          </motion.button>
+        ))}
+      </div>
+
+      <h2 className="section-title"><span lang="zh-CN">对话</span> Conversations</h2>
       <p className="hint">Real-life scenes. Listen, then choose what you would say.</p>
-      {CONVERSATIONS.map((c) => (
-        <button key={c.id} className="list-card" onClick={() => onSelect(c.id)}>
+      {CONVERSATIONS.map((c, i) => (
+        <motion.button
+          key={c.id}
+          className="list-card"
+          onClick={() => onSelect(c.id)}
+          initial={{ opacity: 0, x: -16 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2 + i * 0.05 }}
+        >
           <span className="talk-scene">{c.scene}</span>
           <span className="list-card-body">
             <span className="list-card-kicker">{c.level} · {c.npc.name}</span>
@@ -38,7 +71,7 @@ export function TalkList({ stars, onSelect }: { stars: Record<string, number>; o
             <Stars count={stars[c.id] ?? 0} size={14} />
           </span>
           <ChevronIcon />
-        </button>
+        </motion.button>
       ))}
     </div>
   );
@@ -58,7 +91,7 @@ export function TalkPlayer({ conversation, onFinish, onNext }: { conversation: C
   const [wrong, setWrong] = useState<string[]>([]);
   const [hint, setHint] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
-  const [showEnglish, setShowEnglish] = useState(false);
+  const [showEnglish, setShowEnglish] = useState(true);
   const endRef = useRef<HTMLDivElement>(null);
 
   const node = conversation.nodes[nodeId];
@@ -109,7 +142,7 @@ export function TalkPlayer({ conversation, onFinish, onNext }: { conversation: C
   if (!started) {
     return (
       <div className="talk-intro">
-        <span className="talk-intro-scene">{conversation.scene}</span>
+        <motion.span className="talk-intro-scene" animate={{ y: [0, -8, 0] }} transition={{ duration: 2.6, repeat: Infinity }}>{conversation.scene}</motion.span>
         <Avatar c={conversation} />
         <p className="talk-intro-title" lang="zh-CN">{conversation.chinese}</p>
         <p className="muted">{conversation.intro}</p>
@@ -130,9 +163,9 @@ export function TalkPlayer({ conversation, onFinish, onNext }: { conversation: C
             <motion.div key={run + "-" + i} className={"bubble-row bubble-row--" + b.who} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
               <Avatar c={conversation} you={b.who === "you"} />
               <div className={"bubble bubble--" + b.who}>
-                <Hanzi hanzi={b.line.hanzi} pinyin={b.line.pinyin} className="bubble-hanzi" />
+                <Hanzi hanzi={b.line.hanzi} pinyin={b.line.pinyin} className="bubble-hanzi" reveal onCharTap={(ch) => speak(ch, "ch")} />
                 <Pinyin pinyin={b.line.pinyin} className="bubble-pinyin" />
-                {(showEnglish || b.who === "you") && <span className="bubble-en">{b.line.english}</span>}
+                {showEnglish && <span className="bubble-en">{b.line.english}</span>}
                 <SpeakButton size={16} onClick={() => speak(b.line.hanzi, "log-" + i)} active={speakingId === "log-" + i} />
               </div>
             </motion.div>
@@ -140,7 +173,8 @@ export function TalkPlayer({ conversation, onFinish, onNext }: { conversation: C
         </AnimatePresence>
         {done && (
           <motion.div className="talk-done" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-            <span className="big-seal">好</span>
+            <Lanterns />
+            <motion.span className="big-seal" initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: -5 }} transition={{ type: "spring", stiffness: 220, damping: 12 }}>好</motion.span>
             <Stars count={stars} size={26} />
             <p className="muted">{mistakes === 0 ? "Perfect conversation!" : `${mistakes} mistake${mistakes === 1 ? "" : "s"} along the way.`}</p>
             <div className="deck-actions">

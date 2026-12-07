@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useSettings } from "../hooks/settings";
 import { isQA, type LearnableItem, type Line } from "../types";
 import { Hanzi, Pinyin } from "./Hanzi";
@@ -5,58 +6,55 @@ import { SpeakButton } from "./SpeakButton";
 
 interface Props {
   item: LearnableItem;
-  flipped: boolean;
-  onFlip: () => void;
   speak: (text: string, id: string) => void;
   speakingId: string | null;
+  /** Peeking cards behind the top one are static. */
+  still?: boolean;
 }
 
-function LineBlock({ line, showPinyin, big }: { line: Line; showPinyin: boolean; big?: boolean }) {
+function Block({ line, big, speak, id, speakingId, still }: { line: Line; big?: boolean; speak: Props["speak"]; id: string; speakingId: string | null; still?: boolean }) {
+  const [{ pinyinOnFront }] = useSettings();
   return (
-    <>
-      <Hanzi hanzi={line.hanzi} pinyin={line.pinyin} className={big ? "card-hanzi card-hanzi--big" : "card-hanzi"} />
-      {showPinyin ? <Pinyin pinyin={line.pinyin} className="card-pinyin" /> : <span className="card-pinyin card-pinyin--hidden">· · ·</span>}
-    </>
+    <div className="card-block">
+      <Hanzi
+        hanzi={line.hanzi}
+        pinyin={line.pinyin}
+        className={big ? "card-hanzi card-hanzi--big" : "card-hanzi"}
+        reveal={!still}
+        onCharTap={still ? undefined : (ch) => speak(ch, id + ":" + ch)}
+      />
+      {pinyinOnFront && <Pinyin pinyin={line.pinyin} className="card-pinyin" />}
+      <motion.span
+        className="card-english"
+        initial={still ? false : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: still ? 0 : 0.25 + line.hanzi.length * 0.04 }}
+      >
+        {line.english}
+      </motion.span>
+      <SpeakButton onClick={() => speak(line.hanzi, id)} active={speakingId === id} />
+    </div>
   );
 }
 
-export function FlashCard({ item, flipped, onFlip, speak, speakingId }: Props) {
-  const [{ pinyinOnFront }] = useSettings();
-  const front = isQA(item) ? item.q : item;
+/** A study card: Chinese, pinyin and English shown together — no flipping. */
+export function FlashCard({ item, speak, speakingId, still }: Props) {
   const big = !isQA(item) && item.hanzi.length <= 3;
-
   return (
-    <div className={"flashcard" + (flipped ? " flashcard--flipped" : "")} onClick={onFlip} role="button" tabIndex={0}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onFlip()}>
-      <div className="flashcard-inner">
-        <div className="flashcard-face flashcard-front">
-          <span className="card-corner card-corner--tl" />
-          <span className="card-corner card-corner--br" />
-          {isQA(item) && <span className="card-kicker">问 · Question</span>}
-          <LineBlock line={front} showPinyin={pinyinOnFront} big={big} />
-          <SpeakButton onClick={() => speak(front.hanzi, item.id + ":f")} active={speakingId === item.id + ":f"} />
-          <span className="card-hint">Tap to reveal</span>
-        </div>
-        <div className="flashcard-face flashcard-back">
-          <span className="card-corner card-corner--tl" />
-          <span className="card-corner card-corner--br" />
-          {isQA(item) ? (
-            <>
-              <span className="card-kicker">{item.q.english}</span>
-              <span className="card-divider">答 · Answer</span>
-              <LineBlock line={item.a} showPinyin />
-              <span className="card-english">{item.a.english}</span>
-              <SpeakButton onClick={() => speak(item.a.hanzi, item.id + ":b")} active={speakingId === item.id + ":b"} />
-            </>
-          ) : (
-            <>
-              <LineBlock line={item} showPinyin big={big} />
-              <span className="card-english">{item.english}</span>
-              <SpeakButton onClick={() => speak(item.hanzi, item.id + ":b")} active={speakingId === item.id + ":b"} />
-            </>
-          )}
-        </div>
-      </div>
+    <div className="flashcard-face flashcard-study">
+      <span className="card-corner card-corner--tl" />
+      <span className="card-corner card-corner--br" />
+      {isQA(item) ? (
+        <>
+          <span className="card-divider">问 · Question</span>
+          <Block line={item.q} speak={speak} id={item.id + ":q"} speakingId={speakingId} still={still} />
+          <span className="card-divider">答 · Answer</span>
+          <Block line={item.a} speak={speak} id={item.id + ":a"} speakingId={speakingId} still={still} />
+        </>
+      ) : (
+        <Block line={item} big={big} speak={speak} id={item.id} speakingId={speakingId} still={still} />
+      )}
+      {!still && <span className="card-hint">Tap a character to hear it · swipe → when you know it</span>}
     </div>
   );
 }

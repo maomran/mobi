@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { LESSONS } from "../data/lessons";
 import type { Track } from "../types";
 import { CHINESE_NUMERALS } from "../utils/pinyin";
@@ -30,12 +31,20 @@ interface Props {
 export function LessonList({ progress, onSelect, action }: Props) {
   return (
     <div className="list">
-      {LESSONS.map((l) => {
+      {LESSONS.map((l, i) => {
         const p = progress(l.id);
         const complete = p.learned === p.total && p.total > 0;
         return (
-          <button key={l.id} className={"list-card lesson-card" + (complete ? " lesson-card--done" : "")} onClick={() => onSelect(l.id)}>
-            <span className="seal" lang="zh-CN">{CHINESE_NUMERALS[l.id]}</span>
+          <motion.button
+            key={l.id}
+            className={"list-card lesson-card" + (complete ? " lesson-card--done" : "")}
+            onClick={() => onSelect(l.id)}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.04 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <motion.span className="seal" lang="zh-CN" whileHover={{ rotate: -8 }}>{CHINESE_NUMERALS[l.id]}</motion.span>
             <span className="list-card-body">
               <span className="list-card-kicker">Lesson {l.id} · {action}</span>
               <span className="list-card-title">{l.title}</span>
@@ -46,7 +55,7 @@ export function LessonList({ progress, onSelect, action }: Props) {
               </span>
             </span>
             <ChevronIcon />
-          </button>
+          </motion.button>
         );
       })}
     </div>

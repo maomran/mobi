@@ -50,7 +50,7 @@ export function Profile({ learnedCount, byTrack, totals, streak, quizzes, correc
           <input type="checkbox" checked={s.toneColors} onChange={(e) => set({ toneColors: e.target.checked })} />
         </label>
         <label className="toggle-row">
-          <span>Show pinyin on card fronts</span>
+          <span>Show pinyin on flashcards</span>
           <input type="checkbox" checked={s.pinyinOnFront} onChange={(e) => set({ pinyinOnFront: e.target.checked })} />
         </label>
         <label className="toggle-row">
