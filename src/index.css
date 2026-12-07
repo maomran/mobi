@@ -665,3 +665,145 @@ input[type="range"] { accent-color: var(--red); width: 130px; }
 .story-choices { display: grid; gap: 8px; width: 100%; margin-top: 6px; text-align: left; }
 .story-next { width: 100%; }
 .primary-button:disabled { opacity: 0.55; box-shadow: none; }
+
+/* ───────── animated characters ───────── */
+.character { display: block; width: 100%; height: 100%; overflow: visible; }
+.character g { transform-box: fill-box; }
+.ch-body { transform-origin: 50% 100%; animation: ch-breathe 3.2s ease-in-out infinite; }
+.ch-head { transform-origin: 50% 90%; animation: ch-head-idle 5s ease-in-out infinite; }
+.ch-eyes { transform-origin: center; animation: ch-blink 4.2s infinite; }
+.ch-arm { transform-origin: 50% 6%; }
+.ch-arm--l { animation: ch-arm-idle 3.2s ease-in-out infinite; }
+.ch-arm--r { animation: ch-arm-idle 3.2s ease-in-out infinite reverse; }
+.ch-leg { transform-origin: 50% 0%; }
+.ch-ponytail { transform-origin: 0% 0%; animation: ch-pony 2.4s ease-in-out infinite; }
+.ch-mouth-talk { transform-origin: center; animation: ch-talk 0.22s ease-in-out infinite alternate; }
+
+.is-talking .ch-head { animation: ch-nod 0.9s ease-in-out infinite; }
+.is-talking .ch-arm--r { animation: ch-gesture 1.4s ease-in-out infinite; }
+.is-walking .ch-body { animation: ch-walk-bob 0.45s ease-in-out infinite; }
+.is-walking .ch-leg--l { animation: ch-step 0.45s ease-in-out infinite alternate; }
+.is-walking .ch-leg--r { animation: ch-step 0.45s ease-in-out infinite alternate-reverse; }
+.is-walking .ch-arm--l { animation: ch-step 0.45s ease-in-out infinite alternate-reverse; }
+.is-walking .ch-arm--r { animation: ch-step 0.45s ease-in-out infinite alternate; }
+.mood-confused .ch-head { animation: ch-shake 0.5s ease-in-out 3; }
+.mood-happy .ch-head { animation: ch-nod 0.6s ease-in-out 2; }
+.mood-cheer .ch-body { animation: ch-jump 0.7s ease-in-out infinite; }
+.mood-cheer .ch-arm--l { animation: none; transform: rotate(150deg); }
+.mood-cheer .ch-arm--r { animation: none; transform: rotate(-150deg); }
+
+@keyframes ch-breathe { 50% { transform: scaleY(1.012) translateY(-0.6px); } }
+@keyframes ch-head-idle { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-3deg); } 60% { transform: rotate(2deg); } }
+@keyframes ch-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes ch-arm-idle { 50% { transform: rotate(3deg); } }
+@keyframes ch-pony { 50% { transform: rotate(8deg); } }
+@keyframes ch-talk { from { transform: scaleY(0.25); } to { transform: scaleY(1.15); } }
+@keyframes ch-nod { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg) translateY(1px); } 75% { transform: rotate(3deg); } }
+@keyframes ch-gesture { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-55deg); } 60% { transform: rotate(-40deg); } }
+@keyframes ch-walk-bob { 50% { transform: translateY(-3px); } }
+@keyframes ch-step { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes ch-shake { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes ch-jump { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-16px); } }
+
+/* ───────── conversation stage ───────── */
+.talk-stage {
+  position: sticky; top: -16px; z-index: 5;
+  height: 250px; margin: -16px -16px 4px;
+  overflow: hidden; border-bottom: 3px solid var(--red);
+  box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.6);
+}
+.scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.actor-slot { position: absolute; bottom: 4px; width: 96px; height: 200px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.actor-slot .character { height: 180px; width: auto; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.28)); }
+.actor-name {
+  margin-top: -4px; padding: 1px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 600;
+  background: rgba(20, 14, 10, 0.65); color: #fbf1e0; white-space: nowrap;
+}
+.stage-bubble-anchor { position: absolute; top: 10px; max-width: 64%; z-index: 4; }
+.stage-bubble-anchor--npc { right: 8px; }
+.stage-bubble-anchor--you { left: 8px; }
+.stage-bubble-anchor.is-taxi.stage-bubble-anchor--you { left: 18%; }
+.stage-bubble {
+  position: relative; padding: 7px 12px; border-radius: 14px; background: #fffaf0; color: #221c18;
+  font-size: 1.05rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); line-height: 1.35;
+}
+.stage-bubble::after { content: ""; position: absolute; bottom: -7px; width: 14px; height: 14px; background: #fffaf0; transform: rotate(45deg); }
+.stage-bubble--npc::after { right: 26%; }
+.stage-bubble--you::after { left: 22%; }
+.talk-intro--compact { padding: 18px 8px; }
+.talk-prompt { margin: 0; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* taxi */
+.taxi-slot { position: absolute; bottom: 10px; left: 30%; width: 64%; }
+.taxi { position: relative; width: 100%; }
+.taxi-svg { position: relative; display: block; width: 100%; z-index: 2; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.3)); }
+.taxi-windows { position: absolute; left: 0; right: 0; top: 2%; height: 36%; overflow: hidden; z-index: 1; }
+.taxi-seat { position: absolute; bottom: -18%; width: 24%; }
+.taxi-seat .character { width: 100%; height: auto; }
+.taxi-seat--driver { left: 56%; }
+.taxi-seat--you { left: 27%; }
+.taxi.is-driving .taxi-wheel { animation: spin 0.5s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* scene details */
+.scene-svg g, .scene-svg path, .scene-svg line { transform-box: view-box; }
+.sc-swing { animation: sc-swing 2.8s ease-in-out infinite; }
+.sc-sway { animation: sc-swing 3.6s ease-in-out infinite; }
+@keyframes sc-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.sc-steam { animation: sc-steam 2.4s ease-out infinite; }
+@keyframes sc-steam { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 0.75; } 100% { transform: translateY(-16px); opacity: 0; } }
+.sc-glow { animation: sc-glow 2s ease-in-out infinite; }
+@keyframes sc-glow { 50% { opacity: 0.32; } }
+.sc-drift-slow { animation: sc-drift 18s linear infinite; }
+@keyframes sc-drift { from { transform: translateX(-40px); } to { transform: translateX(90px); } }
+.sc-clock { animation: spin 6s linear infinite; }
+.sc-twinkle, .sc-bulb { animation: sc-twinkle 1.8s ease-in-out infinite; }
+@keyframes sc-twinkle { 50% { opacity: 0.25; } }
+.sc-parallax-far.is-moving { animation: sc-scroll 9s linear infinite; }
+.sc-parallax-near.is-moving { animation: sc-scroll 4s linear infinite; }
+.sc-road.is-moving { animation: sc-road 0.6s linear infinite; }
+@keyframes sc-scroll { to { transform: translateX(-400px); } }
+@keyframes sc-road { to { transform: translateX(-70px); } }
+
+.talk-scene--person { position: relative; overflow: visible; background: radial-gradient(circle at 50% 40%, var(--card), var(--paper-2)); }
+.talk-scene--person .character { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; }
+.talk-scene-icon { position: absolute; right: -6px; bottom: -6px; font-size: 1.05rem; }
+
+/* ───────── study-card visuals ───────── */
+.card-visual { position: relative; display: grid; place-items: center; width: 108px; height: 108px; flex: none; margin-bottom: 2px; }
+.medallion-ring {
+  position: absolute; inset: 6px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--gold) 22%, var(--card)), color-mix(in srgb, var(--red) 10%, var(--paper-2)));
+  border: 2px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow: inset 0 0 0 5px var(--card), inset 0 0 0 6px color-mix(in srgb, var(--red) 30%, transparent);
+  animation: ring-spin 24s linear infinite;
+}
+.medallion-ring::before {
+  content: ""; position: absolute; inset: -7px; border-radius: 50%;
+  border: 2px dashed color-mix(in srgb, var(--red) 30%, transparent);
+}
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+.medallion-icon { position: relative; font-size: 3.3rem; line-height: 1; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.18)); }
+.sparkle { position: absolute; color: var(--gold); font-size: 0.9rem; }
+.card-visual--qa { width: auto; height: 92px; display: flex; align-items: flex-end; gap: 8px; }
+.qa-person { position: relative; width: 74px; height: 92px; border-radius: 14px 14px 0 0; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--gold) 20%, var(--card)), var(--paper-2)); border-bottom: 2px solid var(--line); }
+.qa-person .character { width: 100%; height: 100%; }
+.qa-tag { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center;
+  background: var(--red); color: #fbf1e0; font-size: 0.7rem; font-family: "Noto Serif SC", serif; }
+.qa-tag--a { left: auto; right: 4px; background: var(--jade); }
+.qa-dots { align-self: center; color: var(--muted); letter-spacing: 2px; font-weight: 700; }
+.flashcard-study { justify-content: flex-start; padding-top: 26px; }
+.flashcard-study > .card-visual { margin-top: auto; }
+.flashcard-study > :last-child { margin-bottom: auto; }
+.lesson-icon { font-size: 1.6rem; flex: none; }
+.flashcard-study .card-hint { position: static; margin-top: 4px; }
+.actor-slot { height: 186px; }
+.actor-slot .character { height: 166px; }
+.stage-bubble-anchor { top: 8px; max-width: 58%; }
+.stage-bubble { font-size: 0.92rem; padding: 6px 10px; }
+.taxi-windows { top: 6%; height: 32%; }
+.taxi-seat { width: 17%; bottom: auto; top: 4%; }
+.taxi-seat--driver { left: 58%; }
+.taxi-seat--you { left: 27%; }
+.taxi-seat { top: -6%; }

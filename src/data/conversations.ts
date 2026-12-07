@@ -1,6 +1,7 @@
 // Branching practice conversations. A character speaks, the learner picks a
 // reply, and the story continues from that choice. A reply with `bad` is a
 // mistake: its hint is shown and the learner tries again.
+import type { SceneId } from "../components/Scenes";
 import type { Line } from "../types";
 
 export interface Reply {
@@ -19,8 +20,10 @@ export interface Conversation {
   title: string;
   chinese: string;
   level: "Beginner" | "Intermediate";
-  npc: { name: string; glyph: string; color: string };
-  scene: string;
+  npc: { name: string; glyph: string; color: string; cast: string };
+  /** Emoji used on the list card. */
+  icon: string;
+  scene: SceneId;
   intro: string;
   nodes: Record<string, TalkNode>;
 }
@@ -33,8 +36,9 @@ export const CONVERSATIONS: Conversation[] = [
     title: "Meeting a classmate",
     chinese: "认识新同学",
     level: "Beginner",
-    npc: { name: "Xiao Li", glyph: "李", color: "#3f7d6e" },
-    scene: "🏫",
+    npc: { name: "Xiao Li", glyph: "李", color: "#3f7d6e", cast: "xiaoli" },
+    icon: "🏫",
+    scene: "classroom",
     intro: "It's your first day of Chinese class. The student next to you turns and smiles.",
     nodes: {
       start: {
@@ -69,8 +73,9 @@ export const CONVERSATIONS: Conversation[] = [
     title: "At the tea house",
     chinese: "在茶馆",
     level: "Beginner",
-    npc: { name: "Waiter", glyph: "茶", color: "#8a5a2b" },
-    scene: "🍵",
+    npc: { name: "Waiter", glyph: "茶", color: "#8a5a2b", cast: "waiter" },
+    icon: "🍵",
+    scene: "teahouse",
     intro: "You step into a quiet tea house with carved wooden screens. A waiter greets you at the door.",
     nodes: {
       start: {
@@ -113,8 +118,9 @@ export const CONVERSATIONS: Conversation[] = [
     title: "Taking a taxi",
     chinese: "坐出租车",
     level: "Beginner",
-    npc: { name: "Driver", glyph: "车", color: "#c39a3c" },
-    scene: "🚕",
+    npc: { name: "Driver", glyph: "车", color: "#c39a3c", cast: "driver" },
+    icon: "🚕",
+    scene: "street",
     intro: "You flag down a taxi outside your hotel. The driver rolls down the window.",
     nodes: {
       start: {
@@ -149,8 +155,9 @@ export const CONVERSATIONS: Conversation[] = [
     title: "Bargaining at the market",
     chinese: "在市场讲价",
     level: "Intermediate",
-    npc: { name: "Shop owner", glyph: "王", color: "#b8312f" },
-    scene: "🏮",
+    npc: { name: "Shop owner", glyph: "王", color: "#b8312f", cast: "boss" },
+    icon: "🏮",
+    scene: "market",
     intro: "Red lanterns sway over a busy night market. A bag at one stall catches your eye.",
     nodes: {
       start: {
@@ -193,8 +200,9 @@ export const CONVERSATIONS: Conversation[] = [
     title: "Dinner at a restaurant",
     chinese: "在饭馆吃饭",
     level: "Intermediate",
-    npc: { name: "Server", glyph: "饭", color: "#5b4a8a" },
-    scene: "🥟",
+    npc: { name: "Server", glyph: "饭", color: "#5b4a8a", cast: "server" },
+    icon: "🥟",
+    scene: "restaurant",
     intro: "Steam rises from bamboo baskets in a bustling dumpling restaurant. A server hands you a menu.",
     nodes: {
       start: {

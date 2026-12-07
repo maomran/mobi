@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { LESSONS } from "../data/lessons";
+import { LESSON_ICONS } from "../data/visuals";
 import type { Track } from "../types";
 import { CHINESE_NUMERALS } from "../utils/pinyin";
 import { ChevronIcon } from "./Icons";
@@ -54,6 +55,9 @@ export function LessonList({ progress, onSelect, action }: Props) {
                 <span className="muted small">{complete ? "✓" : `${p.learned}/${p.total}`}</span>
               </span>
             </span>
+            <motion.span className="lesson-icon" animate={{ y: [0, -4, 0], rotate: [0, -6, 6, 0] }} transition={{ duration: 3 + (i % 3), repeat: Infinity, delay: i * 0.2 }}>
+              {LESSON_ICONS[l.id]}
+            </motion.span>
             <ChevronIcon />
           </motion.button>
         );

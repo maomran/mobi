@@ -111,5 +111,27 @@ export function useSpeech() {
     else go();
   }, []);
 
-  return { supported, hasVoice: !!voice, voice, voices, speak, speakingId };
+  /** Speak several lines one after another (e.g. your reply, then theirs). */
+  const speakSeq = useCallback((items: { text: string; id: string }[]) => {
+    if (!supported || !items.length) return;
+    const synth = window.speechSynthesis;
+    const v = chooseVoice();
+    synth.cancel();
+    const go = () => {
+      synth.resume();
+      items.forEach((it, i) => {
+        const u = new SpeechSynthesisUtterance(it.text);
+        u.lang = v?.lang ?? "zh-CN";
+        if (v) u.voice = v;
+        u.rate = settingsStore.get().rate;
+        u.onstart = () => setSpeakingId(it.id);
+        if (i === items.length - 1) u.onend = u.onerror = () => setSpeakingId((cur) => (cur === it.id ? null : cur));
+        synth.speak(u);
+      });
+    };
+    if (isAppleDevice) setTimeout(go, 80);
+    else go();
+  }, []);
+
+  return { supported, hasVoice: !!voice, voice, voices, speak, speakSeq, speakingId };
 }

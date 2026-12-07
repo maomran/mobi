@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useSettings } from "../hooks/settings";
 import { isQA, type LearnableItem, type Line } from "../types";
+import { CardVisual } from "./CardVisual";
 import { Hanzi, Pinyin } from "./Hanzi";
 import { SpeakButton } from "./SpeakButton";
 
@@ -44,6 +45,7 @@ export function FlashCard({ item, speak, speakingId, still }: Props) {
     <div className="flashcard-face flashcard-study">
       <span className="card-corner card-corner--tl" />
       <span className="card-corner card-corner--br" />
+      <CardVisual item={item} speakingId={speakingId} still={still} />
       {isQA(item) ? (
         <>
           <span className="card-divider">问 · Question</span>
