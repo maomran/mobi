@@ -12,7 +12,7 @@ It runs entirely in the browser and is hosted on GitHub Pages.
 - **我 Me**: streak, progress, dark "ink" theme, tone colours, pinyin toggle and speaking speed.
 
 Characters and pinyin are coloured by tone (1 red · 2 orange · 3 green · 4 blue · neutral grey).
-Audio uses the device's built-in Mandarin voice through the Web Speech API. Progress is saved in `localStorage`.
+Audio uses the device's built-in Mandarin voice (Web Speech API). On iPhone/iPad it prefers Apple's Mandarin voices: download *Tingting (Enhanced)* or *Lilian (Premium)* under Settings → Accessibility → Spoken Content → Voices → Chinese (China mainland). You can also add the app to your Home Screen. Progress is saved in `localStorage`.
 
 ## Development
 

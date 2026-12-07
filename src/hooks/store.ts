@@ -31,5 +31,5 @@ export function createStore<T>(key: string, initial: T) {
     return [value, set];
   }
 
-  return { get: () => state, set, useStore };
+  return { get: () => state, set, subscribe, useStore };
 }

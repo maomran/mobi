@@ -5,6 +5,8 @@ export interface Settings {
   toneColors: boolean;
   pinyinOnFront: boolean;
   rate: number;
+  /** Chosen Mandarin voice; empty means pick the best one automatically. */
+  voiceURI: string;
 }
 
 export const settingsStore = createStore<Settings>("hanyu:settings", {
@@ -12,6 +14,7 @@ export const settingsStore = createStore<Settings>("hanyu:settings", {
   toneColors: true,
   pinyinOnFront: true,
   rate: 0.85,
+  voiceURI: "",
 });
 
 export const useSettings = settingsStore.useStore;

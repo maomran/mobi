@@ -1,6 +1,6 @@
 import { TOTAL_ITEMS } from "../data/lessons";
 import { useSettings } from "../hooks/settings";
-import { useSpeech } from "../hooks/useSpeech";
+import { isAppleDevice, useSpeech } from "../hooks/useSpeech";
 
 interface Props {
   learnedCount: number;
@@ -15,7 +15,8 @@ interface Props {
 
 export function Profile({ learnedCount, byTrack, totals, streak, quizzes, correct, talks, onReset }: Props) {
   const [s, set] = useSettings();
-  const { supported, hasVoice, speak } = useSpeech();
+  const { supported, hasVoice, voice, voices, speak } = useSpeech();
+  const enhanced = !!voice && /enhanced|premium|增强/i.test(voice.name);
   const pct = Math.round((learnedCount / TOTAL_ITEMS) * 100);
 
   return (
@@ -56,22 +57,40 @@ export function Profile({ learnedCount, byTrack, totals, streak, quizzes, correc
           <span>Speaking speed <span className="muted small">{s.rate.toFixed(2)}×</span></span>
           <input type="range" min={0.5} max={1.2} step={0.05} value={s.rate} onChange={(e) => set({ rate: Number(e.target.value) })} />
         </label>
+        <label className="toggle-row">
+          <span>Mandarin voice</span>
+          <select className="select" value={s.voiceURI} onChange={(e) => set({ voiceURI: e.target.value })} disabled={!voices.length}>
+            <option value="">{voice ? `Auto · ${voice.name}` : "Auto"}</option>
+            {voices.map((v) => (
+              <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>
+            ))}
+          </select>
+        </label>
         <button className="text-button" onClick={() => speak("你好，欢迎学习中文！")}>▶ Test voice</button>
-        {!supported ? (
-          <p className="muted small">This browser can't speak. Try Chrome, Edge or Safari.</p>
-        ) : !hasVoice ? (
-          <p className="muted small">No Chinese voice found on this device yet. Add a Chinese (Mandarin) voice in your system's language or speech settings for audio.</p>
-        ) : null}
+        {!supported && <p className="muted small">This browser can't speak. Try Safari, Chrome or Edge.</p>}
+        {supported && !hasVoice && <p className="muted small">No Mandarin voice found on this device yet.</p>}
+        {isAppleDevice && (!hasVoice || !enhanced) && (
+          <div className="voice-help">
+            <p className="voice-help-title">🎧 Better pronunciation on iPhone &amp; iPad</p>
+            <ol>
+              <li>Open <b>Settings → Accessibility → Spoken Content → Voices</b>.</li>
+              <li>Choose <b>Chinese (China mainland)</b>.</li>
+              <li>Download <b>Tingting (Enhanced)</b> or <b>Lilian (Premium)</b>.</li>
+              <li>Come back here. The app uses the best installed voice automatically.</li>
+            </ol>
+            <p className="muted small">If you hear nothing, check that the ring/silent switch isn't on silent and the volume is up.</p>
+          </div>
+        )}
       </section>
 
       <section className="panel">
         <h3 className="panel-title">The four tones</h3>
         <div className="tone-legend">
-          <span className="t1">mā 妈 <small>1 · high</small></span>
-          <span className="t2">má 麻 <small>2 · rising</small></span>
-          <span className="t3">mǎ 马 <small>3 · dip</small></span>
-          <span className="t4">mà 骂 <small>4 · falling</small></span>
-          <span className="t5">ma 吗 <small>neutral</small></span>
+          <span className="t1">mā <span lang="zh-CN">妈</span> <small>1 · high</small></span>
+          <span className="t2">má <span lang="zh-CN">麻</span> <small>2 · rising</small></span>
+          <span className="t3">mǎ <span lang="zh-CN">马</span> <small>3 · dip</small></span>
+          <span className="t4">mà <span lang="zh-CN">骂</span> <small>4 · falling</small></span>
+          <span className="t5">ma <span lang="zh-CN">吗</span> <small>neutral</small></span>
         </div>
       </section>
 

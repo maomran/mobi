@@ -506,9 +506,21 @@ input[type="range"] { accent-color: var(--red); width: 130px; }
 .panel { padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
 .panel-title { margin: 0 0 8px; font-size: 1rem; display: flex; justify-content: space-between; }
 .track-progress { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 10px; padding: 6px 0; font-size: 0.88rem; }
-.tone-legend { display: flex; flex-wrap: wrap; gap: 14px; font-family: "Noto Serif SC", serif; font-size: 1.15rem; font-weight: 600; }
+.tone-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 1.15rem; font-weight: 600; }
 .tone-legend small { display: block; font: 400 0.7rem "Noto Sans", sans-serif; color: var(--muted); }
 
 @media (min-width: 600px) {
   .app { border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 85%, transparent); }
 }
+
+.select {
+  max-width: 190px; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 0.85rem;
+}
+.voice-help {
+  margin-top: 8px; padding: 12px 14px; border-radius: 12px; font-size: 0.86rem;
+  background: color-mix(in srgb, var(--jade) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--jade) 35%, var(--line));
+}
+.voice-help-title { margin: 0 0 6px; font-weight: 600; }
+.voice-help ol { margin: 0 0 6px; padding-left: 20px; }
+.voice-help li { margin: 3px 0; }
