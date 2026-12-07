@@ -1,0 +1,9 @@
+{
+  "name": "Hanyu · 汉语",
+  "short_name": "Hanyu",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4ecdc",
+  "theme_color": "#b8312f",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
