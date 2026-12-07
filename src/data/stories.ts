@@ -3,8 +3,8 @@
 import type { Line } from "../types";
 
 export type Anim = "bob" | "hop" | "sway" | "float" | "crawl" | "sleep" | "still";
-export type Backdrop = "meadow" | "dusk" | "night" | "rain" | "shop" | "home" | "sunny";
-export type Fx = "clouds" | "rain" | "lanterns" | "stars" | "sun" | "moon" | "petals" | "steam";
+export type Backdrop = "meadow" | "dusk" | "night" | "rain" | "shop" | "home" | "sunny" | "snow" | "beach" | "city" | "forest" | "school" | "river" | "mountain";
+export type Fx = "clouds" | "rain" | "lanterns" | "stars" | "sun" | "moon" | "petals" | "steam" | "snow" | "fireworks";
 
 export interface Actor {
   e: string;
@@ -36,6 +36,7 @@ export interface Story {
   chinese: string;
   pinyin: string;
   level: "Beginner" | "Intermediate";
+  topic?: string;
   cover: string;
   blurb: string;
   scenes: Scene[];
@@ -43,9 +44,10 @@ export interface Story {
 
 const L = (hanzi: string, pinyin: string, english: string): Line => ({ hanzi, pinyin, english });
 
-export const STORIES: Story[] = [
+export const FIRST_STORIES: Story[] = [
   {
     id: "tortoise",
+    topic: "Fables",
     title: "The Tortoise and the Hare",
     chinese: "龟兔赛跑",
     pinyin: "guī tù sài pǎo",
@@ -119,6 +121,7 @@ export const STORIES: Story[] = [
   },
   {
     id: "moon",
+    topic: "Festivals",
     title: "The Moon Festival",
     chinese: "中秋节",
     pinyin: "zhōng qiū jié",
@@ -192,6 +195,7 @@ export const STORIES: Story[] = [
   },
   {
     id: "noodles",
+    topic: "Daily life",
     title: "Rainy-day Noodles",
     chinese: "下雨天的面条",
     pinyin: "xià yǔ tiān de miàn tiáo",
@@ -260,3 +264,51 @@ export const STORIES: Story[] = [
     ],
   },
 ];
+
+// ───────── compact story format ─────────
+// Actors: "^🌳 🐇 🐢" — ^ marks scenery (placed high, swaying); others stand on
+// the ground, spread evenly. Lines: "汉字|pīn yīn|English", optionally prefixed
+// by "@2" (actor 2 jumps) and ">2:70" (actor 2 moves to x=70%).
+// Choices: the first one is correct (they are shuffled when shown).
+
+const tri = (s: string): Line => {
+  const [hanzi, pinyin, english] = s.split("|");
+  return { hanzi, pinyin, english };
+};
+
+export function sc(bg: Backdrop, fx: string, actors: string, lines: string[], q?: string, choices?: string[]): Scene {
+  const toks = actors.split(/\s+/).filter(Boolean);
+  const nP = toks.filter((t) => t.startsWith("^")).length;
+  const nC = toks.length - nP;
+  let pi = 0;
+  let ci = 0;
+  return {
+    bg,
+    fx: fx.split(/\s+/).filter(Boolean) as Fx[],
+    actors: toks.map((t): Actor =>
+      t.startsWith("^")
+        ? { e: t.slice(1), x: nP === 1 ? 80 : 14 + (pi++ * 72) / (nP - 1), y: 34, size: 3.8, anim: "sway" }
+        : { e: t, x: nC === 1 ? 42 : 18 + (ci++ * 64) / (nC - 1), y: 64, size: 2.7, anim: "bob" }
+    ),
+    lines: lines.map((raw) => {
+      const line: StoryLine = { hanzi: "", pinyin: "", english: "" };
+      let rest = raw;
+      for (;;) {
+        const m = /^([@>])(\d+)(?::(\d+))?\s+/.exec(rest);
+        if (!m) break;
+        if (m[1] === "@") line.focus = Number(m[2]);
+        else (line.moves ??= []).push({ actor: Number(m[2]), x: Number(m[3]), anim: "hop" });
+        rest = rest.slice(m[0].length);
+      }
+      return { ...line, ...tri(rest) };
+    }),
+    question: q && choices ? { prompt: tri(q), choices: choices.map((c, i) => ({ text: tri(c), correct: i === 0 })) } : undefined,
+  };
+}
+
+export function S(
+  id: string, title: string, chinese: string, pinyin: string, cover: string, topic: string,
+  level: Story["level"], blurb: string, scenes: Scene[]
+): Story {
+  return { id, title, chinese, pinyin, cover, topic, level, blurb, scenes };
+}

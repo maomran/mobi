@@ -45,6 +45,16 @@ function Effects({ fx }: { fx: Fx[] }) {
           <motion.span key={i} className="fx-steam" style={{ left: `${44 + i * 8}%` }}
             animate={{ y: [0, -40], opacity: [0, 0.7, 0] }} transition={{ duration: 2.4, repeat: Infinity, delay: i * 0.7 }} />
         ))}
+      {fx.includes("snow") &&
+        Array.from({ length: 16 }, (_, i) => (
+          <motion.span key={`s${i}`} className="fx-snow" style={{ left: `${(i * 29) % 100}%`, width: 4 + (i % 3) * 2, height: 4 + (i % 3) * 2 }}
+            animate={{ y: [-20, 280], x: [0, 12, -8, 6] }} transition={{ duration: 6 + (i % 5), repeat: Infinity, delay: (i * 0.45) % 6, ease: "linear" }} />
+        ))}
+      {fx.includes("fireworks") &&
+        [18, 50, 80].map((x, i) => (
+          <motion.span key={`f${x}`} className="fx-firework" style={{ left: `${x}%`, top: `${14 + (i % 2) * 12}%`, color: ["#ffd23f", "#ff6b8b", "#7fd8ff"][i] }}
+            animate={{ scale: [0, 1.4, 1.6], opacity: [0, 1, 0] }} transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.6, repeatDelay: 0.8 }} />
+        ))}
       {fx.includes("petals") &&
         Array.from({ length: 6 }, (_, i) => (
           <motion.span key={i} className="fx-petal" style={{ left: `${(i * 41) % 100}%` }}

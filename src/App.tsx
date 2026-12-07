@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { DriftingClouds, Petals } from "./components/Ambient";
 import { FlipQuiz, QuizModePicker } from "./components/FlipQuiz";
 import { StoryPlayer } from "./components/Story";
-import { STORIES } from "./data/stories";
+import { STORIES } from "./data/stories-index";
 import { CardDeck } from "./components/CardDeck";
 import { BackIcon, ChevronIcon } from "./components/Icons";
 import { LessonList, TRACKS, TrackSwitch } from "./components/LessonList";

@@ -3,6 +3,7 @@
 // mistake: its hint is shown and the learner tries again.
 import type { SceneId } from "../components/Scenes";
 import type { Line } from "../types";
+import { MORE_CONVERSATIONS } from "./conversations-more";
 
 export interface Reply {
   say: Line;
@@ -233,3 +234,5 @@ export const CONVERSATIONS: Conversation[] = [
     },
   },
 ];
+
+CONVERSATIONS.push(...MORE_CONVERSATIONS);

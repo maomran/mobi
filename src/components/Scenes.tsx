@@ -1,7 +1,103 @@
 // Animated backdrops for conversations. Each is an SVG drawn at 400×240 and
 // cropped to the stage; small details (clouds, lanterns, steam, traffic) move.
 
-export type SceneId = "classroom" | "teahouse" | "street" | "market" | "restaurant";
+export type SceneId = "classroom" | "teahouse" | "street" | "market" | "restaurant" | PlaceId;
+
+/** A generic room or outdoor spot, described by colours, a sign and emoji props. */
+interface Place {
+  kind: "indoor" | "outdoor";
+  wall: string;
+  floor: string;
+  sign?: string;
+  signColor?: string;
+  window?: boolean;
+  counter?: string;
+  /** [emoji, x, y, size] on the 400×240 canvas. */
+  props: [string, number, number, number][];
+  lanterns?: boolean;
+  clock?: boolean;
+}
+
+const PLACES = {
+  hospital: { kind: "indoor", wall: "#e3f1ee", floor: "#b8c9c6", sign: "诊室", signColor: "#2f8a5b", window: true, clock: true, props: [["🩺", 300, 150, 18], ["💊", 330, 150, 16], ["🪴", 20, 186, 30]], counter: "#ffffff" },
+  hotel: { kind: "indoor", wall: "#f3e6cf", floor: "#9b6b43", sign: "前台", signColor: "#8a5a2b", counter: "#7a4d2a", lanterns: true, props: [["🛎️", 188, 150, 18], ["🔑", 220, 150, 16], ["🪴", 18, 186, 30], ["🧳", 350, 196, 28]] },
+  bank: { kind: "indoor", wall: "#e8edf3", floor: "#a7b1bc", sign: "银行", signColor: "#2c3e66", counter: "#3d4f6e", clock: true, props: [["💴", 186, 150, 18], ["💳", 220, 150, 16], ["🏧", 350, 160, 34], ["🪴", 18, 186, 30]] },
+  station: { kind: "indoor", wall: "#dfe6ea", floor: "#8f9aa3", sign: "售票处", signColor: "#b8312f", counter: "#55606a", clock: true, props: [["🎫", 200, 150, 18], ["🚄", 300, 60, 34], ["🧳", 350, 196, 26]] },
+  cafe: { kind: "indoor", wall: "#efe0cc", floor: "#7b5235", sign: "咖啡", signColor: "#5a3a22", window: true, counter: "#5a3a22", props: [["☕", 184, 148, 18], ["🥐", 214, 150, 16], ["🧁", 240, 150, 14], ["🪴", 18, 186, 30]] },
+  boutique: { kind: "indoor", wall: "#f6e3e7", floor: "#c9a7ae", sign: "服装店", signColor: "#b03a5b", props: [["👗", 40, 100, 34], ["👔", 80, 100, 30], ["👖", 330, 100, 30], ["🧥", 366, 100, 30], ["🪞", 300, 170, 36]] },
+  pharmacy: { kind: "indoor", wall: "#e6f4e9", floor: "#9fb3a3", sign: "药店", signColor: "#2f8a5b", counter: "#ffffff", props: [["💊", 186, 150, 16], ["🧴", 214, 148, 16], ["🩹", 240, 150, 14], ["🌡️", 340, 70, 22]] },
+  police: { kind: "indoor", wall: "#e1e6ef", floor: "#8d97a8", sign: "派出所", signColor: "#1e2a44", counter: "#2c3e66", clock: true, props: [["🚓", 330, 70, 30], ["📋", 196, 150, 16], ["☎️", 226, 150, 16]] },
+  airport: { kind: "indoor", wall: "#e6eef5", floor: "#b4bec8", sign: "值机", signColor: "#1e6fb8", window: true, counter: "#4a5a6a", props: [["✈️", 330, 52, 26], ["🧳", 360, 196, 28], ["🛂", 196, 150, 16]] },
+  office: { kind: "indoor", wall: "#eef0f2", floor: "#8a8f96", window: true, clock: true, props: [["💻", 186, 150, 18], ["📊", 40, 80, 34], ["☕", 222, 150, 14], ["🪴", 18, 186, 30]], counter: "#c9b08a" },
+  homevisit: { kind: "indoor", wall: "#f6e4c8", floor: "#a87a4f", window: true, lanterns: true, props: [["🥟", 186, 150, 16], ["🍵", 214, 150, 14], ["🍊", 238, 150, 14], ["🖼️", 40, 70, 34], ["🛋️", 350, 196, 34]], counter: "#7a4d2a" },
+  cinema: { kind: "indoor", wall: "#2c1f3a", floor: "#4a2b45", sign: "电影院", signColor: "#e5b13a", counter: "#7a2b3b", props: [["🍿", 188, 150, 18], ["🥤", 218, 150, 16], ["🎬", 330, 60, 30], ["🎟️", 50, 60, 26]] },
+  salon: { kind: "indoor", wall: "#f1e6f5", floor: "#b9a6c2", sign: "理发店", signColor: "#7b3f9e", props: [["💈", 30, 140, 40], ["🪞", 200, 90, 46], ["✂️", 330, 150, 20], ["💺", 200, 186, 34]] },
+  park: { kind: "outdoor", wall: "#bfe3f2", floor: "#8fc771", props: [["🌳", 40, 150, 56], ["🌳", 350, 150, 50], ["🌸", 300, 196, 20], ["🪑", 90, 196, 28], ["🐦", 260, 60, 16]] },
+  gym: { kind: "indoor", wall: "#e9ecef", floor: "#6c757d", sign: "健身房", signColor: "#c0392b", window: true, props: [["🏋️", 40, 180, 34], ["🚴", 340, 180, 34], ["🥤", 200, 150, 16]] },
+} satisfies Record<string, Place>;
+
+export type PlaceId = keyof typeof PLACES;
+
+function PlaceScene({ p }: { p: Place }) {
+  if (p.kind === "outdoor") {
+    return (
+      <>
+        <rect width="400" height="240" fill={p.wall} />
+        <circle className="sc-pulse" cx="350" cy="40" r="18" fill="#ffd23f" />
+        <g className="sc-drift-slow"><ellipse cx="80" cy="44" rx="26" ry="10" fill="#fff" /><ellipse cx="100" cy="38" rx="16" ry="10" fill="#fff" /></g>
+        <g className="sc-drift"><ellipse cx="230" cy="70" rx="20" ry="8" fill="#fff" opacity=".9" /></g>
+        <path d="M0 150 Q100 120 200 140 T400 132 V240 H0 Z" fill={p.floor} />
+        <path d="M0 196 Q200 176 400 196 V240 H0 Z" fill="#d8c59a" />
+        {p.props.map(([e, x, y, size], i) => (
+          <text key={i} className={e === "🐦" ? "sc-drift" : i % 2 ? "sc-sway" : undefined} x={x} y={y} fontSize={size} style={{ transformOrigin: `${x + size / 2}px ${y}px` }}>{e}</text>
+        ))}
+      </>
+    );
+  }
+  return (
+    <>
+      <rect width="400" height="240" fill={p.wall} />
+      <rect width="400" height="12" fill="rgba(0,0,0,.08)" />
+      {p.window && (
+        <g>
+          <rect x="262" y="30" width="96" height="74" rx="4" fill="#bfe3f2" stroke="#8a6a45" strokeWidth="5" />
+          <clipPath id={`w-${p.sign ?? "x"}`}><rect x="262" y="30" width="96" height="74" /></clipPath>
+          <g clipPath={`url(#w-${p.sign ?? "x"})`}>
+            <g className="sc-drift-slow"><ellipse cx="280" cy="56" rx="16" ry="7" fill="#fff" /><ellipse cx="294" cy="52" rx="10" ry="7" fill="#fff" /></g>
+            <path d="M262 104 Q300 84 320 96 T358 90 V104 Z" fill="#7fb069" />
+          </g>
+          <path d="M310 30 V104 M262 67 H358" stroke="#8a6a45" strokeWidth="3" />
+        </g>
+      )}
+      {p.sign && (
+        <g>
+          <rect x="140" y="24" width="120" height="40" rx="6" fill={p.signColor ?? "#b8312f"} />
+          <text x="200" y="53" textAnchor="middle" fontFamily="'Ma Shan Zheng','Noto Serif SC',serif" fontSize="24" fill="#fff8e7">{p.sign}</text>
+        </g>
+      )}
+      {p.clock && (
+        <g>
+          <circle cx="100" cy="44" r="14" fill="#fff" stroke="#555" strokeWidth="3" />
+          <line x1="100" y1="44" x2="100" y2="36" stroke="#333" strokeWidth="2" />
+          <line className="sc-clock" x1="100" y1="44" x2="108" y2="44" stroke="#b8312f" strokeWidth="1.5" style={{ transformOrigin: "100px 44px" }} />
+        </g>
+      )}
+      {p.lanterns && <><Lantern x={40} y={40} s={0.9} /><Lantern x={370} y={40} s={0.9} d={0.6} /></>}
+      <rect y="178" width="400" height="62" fill={p.floor} />
+      <path d="M0 196 H400 M0 216 H400" stroke="rgba(0,0,0,.12)" strokeWidth="2" />
+      {p.counter && (
+        <g>
+          <rect x="150" y="156" width="110" height="10" rx="2" fill={p.counter} />
+          <rect x="156" y="166" width="98" height="40" fill={p.counter} opacity=".85" />
+        </g>
+      )}
+      {p.props.map(([e, x, y, size], i) => (
+        <text key={i} className={i === 0 ? "sc-bob" : undefined} x={x} y={y} fontSize={size}>{e}</text>
+      ))}
+      {p.props.some(([e]) => e === "☕") && <Steam x={194} y={130} />}
+    </>
+  );
+}
 
 const Lantern = ({ x, y, s = 1, d = 0 }: { x: number; y: number; s?: number; d?: number }) => (
   <g className="sc-swing" style={{ transformOrigin: `${x}px ${y - 18 * s}px`, animationDelay: `${d}s` }}>
@@ -220,6 +316,7 @@ export function SceneBackdrop({ id, driving }: { id: SceneId; driving?: boolean 
       {id === "street" && <Street driving={driving} />}
       {id === "market" && <Market />}
       {id === "restaurant" && <Restaurant />}
+      {id in PLACES && <PlaceScene p={PLACES[id as PlaceId]} />}
     </svg>
   );
 }

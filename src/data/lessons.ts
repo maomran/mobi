@@ -1,4 +1,6 @@
 import type { Card, QAPair } from "../types";
+import { MORE_LESSONS } from "./lessons-all-more";
+import { parts } from "./lessons-more";
 
 export interface LessonMeta {
   id: number;
@@ -354,6 +356,15 @@ const QA: Record<number, QARow[]> = {
     ["你喜欢冬天吗？", "nǐ xǐ huan dōng tiān ma?", "Do you like winter?", "不喜欢，太冷了。", "bù xǐ huan, tài lěng le.", "No, it's too cold."],
   ],
 };
+
+// Lessons 11–40 live in lessons-more*.ts in a compact form; fold them in here.
+for (const m of MORE_LESSONS) {
+  LESSONS.push({ id: m.id, title: m.title, chinese: m.chinese, pinyin: m.pinyin });
+  const row = (x: string): Row => { const p = parts(x); return [p.hanzi, p.pinyin, p.english]; };
+  WORDS[m.id] = m.words.map(row);
+  PHRASES[m.id] = m.phrases.map(row);
+  QA[m.id] = m.qa.map(([q, a]): QARow => { const x = parts(q), y = parts(a); return [x.hanzi, x.pinyin, x.english, y.hanzi, y.pinyin, y.english]; });
+}
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

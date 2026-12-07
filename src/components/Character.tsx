@@ -31,6 +31,17 @@ export const CAST: Record<string, Look> = {
   student: { skin: "#f5d0b0", hair: "spiky", hairColor: "#16110d", top: "#4a69bd", bottom: "#2d3436", glasses: true },
   grandma: { skin: "#eac09c", hair: "bun", hairColor: "#cfcac4", top: "#8e44ad", bottom: "#4a3b52", older: true },
   girl: { skin: "#f7d6b8", hair: "long", hairColor: "#1a1210", top: "#e17055", bottom: "#6c5ce7" },
+  doctor: { skin: "#eec4a0", hair: "short", hairColor: "#2b211b", top: "#ffffff", bottom: "#5d7f99", glasses: true },
+  clerk: { skin: "#f2cdb0", hair: "bun", hairColor: "#1c1512", top: "#2c3e66", bottom: "#2c3e66", bowtie: "#d4a017" },
+  barista: { skin: "#f0c8a2", hair: "ponytail", hairColor: "#5a3a22", top: "#2f3640", bottom: "#4b4b4b", apron: "#3f7d6e" },
+  police: { skin: "#e3b38c", hair: "short", hairColor: "#141010", top: "#2c3e66", bottom: "#1e2a44", hat: "cap", hatColor: "#1e2a44" },
+  mom: { skin: "#f1c9a8", hair: "bun", hairColor: "#2a1c15", top: "#d6336c", bottom: "#4a4a6a" },
+  grandpa: { skin: "#e2b48e", hair: "bald", hairColor: "#bdb6ad", top: "#7f8c8d", bottom: "#3d3d3d", older: true, mustache: true, glasses: true },
+  colleague: { skin: "#f3cfae", hair: "short", hairColor: "#2a201b", top: "#dfe6e9", bottom: "#2d3436", glasses: true },
+  friend: { skin: "#ecc19c", hair: "spiky", hairColor: "#2a1a10", top: "#00b894", bottom: "#34495e", shoes: "#f4f1ea" },
+  receptionist: { skin: "#f5d3b5", hair: "ponytail", hairColor: "#1a1210", top: "#6c5ce7", bottom: "#2d2a4a", bowtie: "#fdcb6e" },
+  stylist: { skin: "#eabf9a", hair: "spiky", hairColor: "#c0392b", top: "#2d3436", bottom: "#2d3436", apron: "#636e72" },
+  pharmacist: { skin: "#f2cbaa", hair: "long", hairColor: "#2b1d14", top: "#ffffff", bottom: "#3f7d6e", glasses: true },
 };
 
 interface Props {

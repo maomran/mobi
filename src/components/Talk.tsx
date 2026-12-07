@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CONVERSATIONS, type Conversation } from "../data/conversations";
-import { STORIES } from "../data/stories";
+import { STORIES, STORY_TOPICS } from "../data/stories-index";
 import { useSpeech } from "../hooks/useSpeech";
 import type { Line } from "../types";
 import { shuffle } from "../utils/shuffle";
@@ -20,23 +20,41 @@ export function Stars({ count, size = 16 }: { count: number; size?: number }) {
   );
 }
 
+const TOPIC_ICONS: Record<string, string> = {
+  Fables: "🦊", Legends: "🐉", Festivals: "🏮", "Daily life": "🏠", Animals: "🐼", School: "🏫",
+  Family: "👨‍👩‍👧", Friendship: "🤝", Travel: "🧳", Food: "🥟", "Work & city": "🏙️", "Sports & hobbies": "⚽",
+};
+
+let lastTopic = "All";
+
 export function TalkList({ stars, onSelect, onStory }: { stars: Record<string, number>; onSelect: (id: string) => void; onStory: (id: string) => void }) {
+  const [topic, setTopicState] = useState(lastTopic);
+  const setTopic = (t: string) => { lastTopic = t; setTopicState(t); };
+  const shown = useMemo(() => (topic === "All" ? STORIES : STORIES.filter((s) => (s.topic ?? "Other") === topic)), [topic]);
+  const done = STORIES.filter((s) => (stars["story-" + s.id] ?? 0) > 0).length;
   return (
     <div className="list">
-      <h2 className="section-title"><span lang="zh-CN">故事</span> Stories</h2>
+      <h2 className="section-title"><span lang="zh-CN">故事</span> Stories <span className="section-count">{done}/{STORIES.length}</span></h2>
       <p className="hint">Animated picture stories. Read, listen, and answer questions as you go.</p>
+      <div className="chip-row" role="tablist">
+        {["All", ...STORY_TOPICS].map((t) => (
+          <button key={t} role="tab" aria-selected={topic === t} className={"chip" + (topic === t ? " chip--on" : "")} onClick={() => setTopic(t)}>
+            {t === "All" ? "✨" : TOPIC_ICONS[t] ?? "📖"} {t}
+          </button>
+        ))}
+      </div>
       <div className="story-shelf">
-        {STORIES.map((st, i) => (
+        {shown.map((st, i) => (
           <motion.button
             key={st.id}
             className="story-card"
             onClick={() => onStory(st.id)}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.08 }}
+            transition={{ delay: Math.min(i, 12) * 0.05 }}
             whileTap={{ scale: 0.96 }}
           >
-            <motion.span className="story-card-cover" animate={{ y: [0, -6, 0] }} transition={{ duration: 2.4 + i * 0.4, repeat: Infinity }}>
+            <motion.span className="story-card-cover" animate={{ y: [0, -6, 0] }} transition={{ duration: 2.4 + (i % 5) * 0.4, repeat: Infinity }}>
               {st.cover}
             </motion.span>
             <span className="story-card-zh" lang="zh-CN">{st.chinese}</span>

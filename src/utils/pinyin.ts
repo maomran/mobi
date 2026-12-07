@@ -60,3 +60,10 @@ export function align(hanzi: string, pinyin: string): Glyph[] {
 }
 
 export const CHINESE_NUMERALS = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+
+/** 1–99 as Chinese numerals (十一, 二十, 三十五). */
+export function chineseNumber(n: number): string {
+  if (n <= 10) return CHINESE_NUMERALS[n];
+  const tens = Math.floor(n / 10), ones = n % 10;
+  return (tens > 1 ? CHINESE_NUMERALS[tens] : "") + "十" + (ones ? CHINESE_NUMERALS[ones] : "");
+}
