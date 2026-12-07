@@ -25,7 +25,7 @@ type Screen =
 const TOTALS = { words: WORD_CARDS.length, phrases: PHRASE_CARDS.length, qa: QA_CARDS.length };
 
 const HEADINGS: Record<Tab, { zh: string; title: string; sub: string }> = {
-  learn: { zh: "汉语", title: "Hanyu", sub: "Mandarin, one card at a time" },
+  learn: { zh: "墨笔", title: "Mobi", sub: "Mandarin, stroke by stroke" },
   talk: { zh: "对话", title: "Talk", sub: "Practise real conversations" },
   practice: { zh: "练习", title: "Practice", sub: "Quizzes and tone training" },
   review: { zh: "复习", title: "Review", sub: "Everything you've learned" },

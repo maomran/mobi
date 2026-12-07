@@ -102,7 +102,7 @@ export function Profile({ learnedCount, byTrack, totals, streak, quizzes, correc
       >
         Reset progress
       </button>
-      <p className="muted small center">Hanyu · 汉语 — progress is saved on this device.</p>
+      <p className="muted small center">Mobi · 墨笔 — progress is saved on this device.</p>
     </div>
   );
 }

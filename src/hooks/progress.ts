@@ -9,7 +9,7 @@ interface ProgressState {
   correct: number;
 }
 
-const store = createStore<ProgressState>("hanyu:progress", {
+const store = createStore<ProgressState>("mobi:progress", {
   learned: {},
   talkStars: {},
   days: [],

@@ -1,6 +1,6 @@
-# Hanyu · 汉语
+# Mobi · 墨笔
 
-A Mandarin Chinese learning app, styled like rice paper, ink and red seals.
+*Mobi* (墨笔, mòbǐ) means "ink brush". A Mandarin Chinese learning app, styled like rice paper, ink and red seals.
 It runs entirely in the browser and is hosted on GitHub Pages.
 
 ## Features

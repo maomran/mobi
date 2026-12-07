@@ -9,7 +9,7 @@ export interface Settings {
   voiceURI: string;
 }
 
-export const settingsStore = createStore<Settings>("hanyu:settings", {
+export const settingsStore = createStore<Settings>("mobi:settings", {
   theme: window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "ink" : "paper",
   toneColors: true,
   pinyinOnFront: true,
