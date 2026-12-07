@@ -21,7 +21,29 @@
     <title>Mobi · 墨笔</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f3ead8;color:#221c18;font-family:-apple-system,system-ui,sans-serif">
+        <div style="width:64px;height:64px;border-radius:14px;background:#b8312f;color:#fbf1e0;display:grid;place-items:center;font-size:26px;font-weight:700">墨笔</div>
+        <div id="boot-msg" style="font-size:15px;color:#85776a">Loading Mobi…</div>
+      </div>
+    </div>
+    <script>
+      // If the app hasn't started after a few seconds (a stale cached page or an
+      // in-progress deploy), reload once, bypassing the cache.
+      (function () {
+        setTimeout(function () {
+          if (window.__mobiReady) return;
+          var n = Number(sessionStorage.getItem("mobi:boot") || 0);
+          if (n < 2) {
+            sessionStorage.setItem("mobi:boot", String(n + 1));
+            location.replace(location.pathname + "?v=" + Date.now());
+          } else {
+            var m = document.getElementById("boot-msg");
+            if (m) m.innerHTML = 'Still loading. <a href="' + location.pathname + '?v=' + Date.now() + '" style="color:#b8312f">Tap to reload</a>';
+          }
+        }, 7000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
